@@ -27,7 +27,7 @@ spec:
           app:
             image:
               repository: codeberg.org/towonel/towonel-agent
-              tag: 1.15.1@sha256:325fcd6395d4c6b1b60abfb8d542ca58f838004e3d3eb1963ff57e65c746107f
+              tag: 1.16.0@sha256:66b82df2a9453df42c256eacda5b9633977fcd2237191da447e9deffb4a7a07c
             env:
               NODE_NAME:
                 valueFrom:
