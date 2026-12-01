@@ -34,6 +34,12 @@
       "matchDatasources": ["docker"],
       "matchUpdateTypes": ["major"],
       "enabled": false
+    },
+    {
+      "description": "Vector Forgejo builds: tags are <semver>-vector.<build>-rootless",
+      "matchPackageNames": ["code.vector.fi/vector/forgejo"],
+      "matchDatasources": ["docker"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-vector\\.(?<build>\\d+)(?<compatibility>-rootless)?$"
     }
   ]
 }
