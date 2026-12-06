@@ -82,7 +82,7 @@ spec:
     image:
       registry: "code.vector.fi"
       repository: vector/forgejo
-      tag: "17.0.3-vector.10-rootless"
+      tag: "17.0.3-vector.11-rootless"
       rootless: true
 
     podSecurityContext:
