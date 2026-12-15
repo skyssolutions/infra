@@ -22,7 +22,7 @@
     {
       "description": "Harbor Group",
       "groupName": "Harbor",
-      "matchPackagePatterns": ["ghcr.io/octohelm/harbor"],
+      "matchPackagePatterns": ["^docker\\.io/goharbor/"],
       "matchDatasources": ["docker", "github-tags"],
       "versioning": "semver",
       "group": {"commitMessageTopic": "{{{groupName}}}"},
