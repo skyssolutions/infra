@@ -4,4 +4,6 @@ kind: Kustomization
 resources:
   - ./externalsecret.yaml
   - ./hr.yaml
+  - ./httproute.yaml
   - ./ocirepo.yaml
+  - ./securitypolicy.yaml
