@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: external-dns
-      version: 1.21.1
+      version: 1.24.0
       sourceRef:
         kind: HelmRepository
         name: external-dns
@@ -28,7 +28,7 @@ spec:
     fullnameOverride: *app
     image:
       repository: registry.k8s.io/external-dns/external-dns
-      tag: v0.21.0
+      tag: v0.24.0
       pullPolicy: Always
     provider: cloudflare
     env:
@@ -42,15 +42,20 @@ spec:
       - --crd-source-apiversion=externaldns.k8s.io/v1alpha1
       - --crd-source-kind=DNSEndpoint
       - --gateway-name=envoy
+    resources:
+      requests:
+        memory: 64Mi
+      limits:
+        memory: 256Mi
     logLevel: debug
-    policy: sync
+    policy: upsert-only
     sources: ["crd", "ingress", "gateway-httproute"]
     txtPrefix: k8s.
     txtOwnerId: default
     domainFilters:
       - "${SECRET_DOMAIN}"
       - "${SECRET_DOMAIN_2}"
-      - "${SECRET_DOMAIN_3}"
+#      - "${SECRET_DOMAIN_3}"
     serviceMonitor:
       enabled: true
     podAnnotations:

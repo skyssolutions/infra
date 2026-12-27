@@ -1,0 +1,25 @@
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: SecurityPolicy
+metadata:
+  name: agentgateway
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: agentgateway
+  authorization:
+    defaultAction: Deny
+    rules:
+      - name: allow-kritika
+        action: Allow
+        principal:
+          clientCIDRs:
+            - ${SECRET_KRITIKA_CIDR_V4}
+            - ${SECRET_KRITIKA_CIDR_V6}
+      - name: allow-admin
+        action: Allow
+        principal:
+          clientCIDRs:
+            - ${SECRET_ADMIN_CIDR_V4}
+            - ${SECRET_ADMIN_CIDR_V6}
