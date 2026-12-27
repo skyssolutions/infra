@@ -54,6 +54,11 @@ spec:
           secretKeyRef:
             name: agentgateway-secret
             key: VECTOR_KRITIKKA_API_KEY
+      - name: SLOPPOD_API_KEY
+        valueFrom:
+          secretKeyRef:
+            name: agentgateway-secret
+            key: SLOPPOD_API_KEY
       - name: OPENROUTER_API_KEY
         valueFrom:
           secretKeyRef:
@@ -142,6 +147,18 @@ spec:
                     limit:
                       unit: Tokens
                       amount: 5000000
+                    window:
+                      rolling: 24h
+                    onBudgetExceeded: Block
+              - key: $SLOPPOD_API_KEY
+                metadata:
+                  name: sloppod
+                allowedModels: [gpt-*, claude-*, copilot/*]
+                budgets:
+                  - name: daily
+                    limit:
+                      unit: Tokens
+                      amount: 50000000
                     window:
                       rolling: 24h
                     onBudgetExceeded: Block
