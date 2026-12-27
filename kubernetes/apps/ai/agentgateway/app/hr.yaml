@@ -153,8 +153,7 @@ spec:
               - key: $SLOPPOD_API_KEY
                 metadata:
                   name: sloppod
-                # Runs Claude Code, so only models served over the messages API.
-                allowedModels: [claude-*, copilot/*]
+                allowedModels: [gpt-*, claude-*, copilot/*]
                 budgets:
                   - name: daily
                     limit:
