@@ -5,7 +5,7 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/use-regex: "true"
     nginx.ingress.kubernetes.io/permanent-redirect: https://git.skysolutions.fi/$1
-    external-dns.alpha.kubernetes.io/target: ingress.skysolutions.fi
+    external-dns.kubernetes.io/target: ingress.skysolutions.fi
 spec:
   ingressClassName: nginx
   rules:

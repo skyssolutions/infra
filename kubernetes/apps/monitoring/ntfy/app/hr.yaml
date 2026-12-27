@@ -39,13 +39,13 @@ spec:
             args: ["serve"]
             image:
               repository: binwiederhier/ntfy
-              tag: v2.22.0
+              tag: v2.38.4
             resources:
               requests:
-                cpu: 50m
-                memory: 128Mi
+                cpu: 10m
+                memory: 48Mi
               limits:
-                memory: 256Mi
+                memory: 128Mi
     service:
       app:
         controller: ntfy
@@ -55,13 +55,16 @@ spec:
     route:
       app:
         annotations:
-          external-dns.alpha.kubernetes.io/target: "ingress-cf.${SECRET_DOMAIN_2}"
+          external-dns.kubernetes.io/target: "ingress-cf.${SECRET_DOMAIN_2}"
         hostnames:
           - ntfy.${SECRET_DOMAIN_3}
         parentRefs:
           - name: envoy
             namespace: networking
             sectionName: https3
+          - name: envoy
+            namespace: networking
+            sectionName: https3-tunnel
         rules:
           - backendRefs:
               - name: ntfy

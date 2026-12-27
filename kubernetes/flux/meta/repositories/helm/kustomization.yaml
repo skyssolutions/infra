@@ -23,6 +23,7 @@ resources:
   - ./metrics-server.yaml
   - ./prometheus-community.yaml
   - ./stakater.yaml
+  - ./victoria-metrics.yaml
   - ./weave-gitops.yaml
   - ./piraeus.yaml
   - ./piped.yaml

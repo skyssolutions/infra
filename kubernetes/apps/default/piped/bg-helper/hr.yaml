@@ -56,7 +56,7 @@ spec:
       main:
         className: nginx
         annotations:
-          external-dns.alpha.kubernetes.io/target: "ingress.${SECRET_DOMAIN_2}"
+          external-dns.kubernetes.io/target: "ingress.${SECRET_DOMAIN_2}"
         hosts:
           - host: &host "helper.piped.fi"
             paths:

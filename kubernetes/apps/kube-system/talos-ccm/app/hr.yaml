@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: talos-cloud-controller-manager
-      version: 0.5.4
+      version: 0.5.9
       sourceRef:
         kind: HelmRepository
         name: siderolabs
@@ -28,6 +28,13 @@ spec:
       - cloud-node
       - node-csr-approval
       - node-ipam-controller
+
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 256Mi
 
     daemonSet:
       enabled: true

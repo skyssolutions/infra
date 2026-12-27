@@ -8,7 +8,7 @@ spec:
   chart:
     spec:
       chart: zfs-localpv
-      version: 2.9.1
+      version: 2.11.2
       sourceRef:
         kind: HelmRepository
         name: openebs-zfs-localpv
@@ -44,4 +44,15 @@ spec:
           # Installed with the Snapshot Controller
           enabled: false
     zfsNode:
+      resources:
+        requests:
+          memory: 32Mi
+        limits:
+          memory: 128Mi
       encrKeysDir: /var/openebs/keys
+    zfsController:
+      resources:
+        requests:
+          memory: 32Mi
+        limits:
+          memory: 128Mi

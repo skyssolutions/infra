@@ -22,11 +22,24 @@
     {
       "description": "Harbor Group",
       "groupName": "Harbor",
-      "matchPackagePatterns": ["ghcr.io/octohelm/harbor"],
+      "matchPackagePatterns": ["^docker\\.io/goharbor/"],
       "matchDatasources": ["docker", "github-tags"],
       "versioning": "semver",
       "group": {"commitMessageTopic": "{{{groupName}}}"},
       "separateMinorPatch": true
+    },
+    {
+      "description": "Keep Odoo on its current major (train) version, only take date-based updates",
+      "matchPackageNames": ["docker.io/odoo"],
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Vector Forgejo builds: tags are <semver>-vector.<build>-rootless",
+      "matchPackageNames": ["code.vector.fi/vector/forgejo"],
+      "matchDatasources": ["docker"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-vector\\.(?<build>\\d+)(?<compatibility>-rootless)?$"
     }
   ]
 }

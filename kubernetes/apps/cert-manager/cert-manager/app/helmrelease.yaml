@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: cert-manager
-      version: v1.20.2
+      version: v1.22.0
       sourceRef:
         kind: HelmRepository
         name: jetstack
@@ -26,6 +26,23 @@ spec:
     keepHistory: false
   values:
     installCRDs: true
+    resources:
+      requests:
+        memory: 64Mi
+      limits:
+        memory: 256Mi
+    cainjector:
+      resources:
+        requests:
+          memory: 96Mi
+        limits:
+          memory: 256Mi
+    webhook:
+      resources:
+        requests:
+          memory: 32Mi
+        limits:
+          memory: 128Mi
     extraArgs:
       - --dns01-recursive-nameservers=1.1.1.1:53,1.0.0.1:53
       - --dns01-recursive-nameservers-only

@@ -1,0 +1,48 @@
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: postgres17-agentgateway
+spec:
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: onepassword-connect
+  target:
+    name: postgres17-agentgateway
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      type: kubernetes.io/basic-auth
+      metadata:
+        labels:
+          cnpg.io/reload: "true"
+      data:
+        username: agentgateway
+        password: "{{ .AGENTGATEWAY_POSTGRES_PASSWORD }}"
+  dataFrom:
+    - extract:
+        key: agentgateway
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: DatabaseRole
+metadata:
+  name: agentgateway
+spec:
+  cluster:
+    name: postgres17
+  name: agentgateway
+  login: true
+  passwordSecret:
+    name: postgres17-agentgateway
+  databaseRoleReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: agentgateway
+spec:
+  cluster:
+    name: postgres17
+  name: agentgateway
+  owner: agentgateway
+  databaseReclaimPolicy: retain
