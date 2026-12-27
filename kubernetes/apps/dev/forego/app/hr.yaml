@@ -156,8 +156,8 @@ spec:
     httpRoute:
       enabled: true
       annotations:
-        external-dns.alpha.kubernetes.io/cloudflare-proxied: "false"
-        external-dns.alpha.kubernetes.io/target: ingress.${SECRET_DOMAIN_2}
+        external-dns.kubernetes.io/cloudflare-proxied: "false"
+        external-dns.kubernetes.io/target: ingress.${SECRET_DOMAIN_2}
       parentRefs:
         - name: envoy
           group: gateway.networking.k8s.io
