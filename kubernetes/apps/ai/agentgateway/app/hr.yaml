@@ -33,7 +33,19 @@ spec:
             port: 4001
             targetPort: 4001
             protocol: TCP
+    extraInitContainers:
+      - name: init-db
+        image: ghcr.io/onedr0p/postgres-init:16.8
+        imagePullPolicy: IfNotPresent
+        envFrom:
+          - secretRef:
+              name: agentgateway-db-init
     extraEnv:
+      - name: ANALYTICS_DATABASE_URL
+        valueFrom:
+          secretKeyRef:
+            name: agentgateway-secret
+            key: ANALYTICS_DATABASE_URL
       - name: CLIPROXY_API_KEY
         valueFrom:
           secretKeyRef:
@@ -51,6 +63,14 @@ spec:
       limits:
         memory: 256Mi
     config:
+      config:
+        logging:
+          database:
+            url: $ANALYTICS_DATABASE_URL
+      frontendPolicies:
+        logging:
+          database:
+            llm: metadata
       gateways:
         default:
           port: 4000
