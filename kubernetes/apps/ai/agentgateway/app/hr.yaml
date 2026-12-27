@@ -1,0 +1,63 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: agentgateway
+spec:
+  interval: 30m
+  maxHistory: 3
+  chartRef:
+    kind: OCIRepository
+    name: agentgateway-standalone
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    fullnameOverride: agentgateway
+    gateway:
+      service:
+        type: ClusterIP
+    extraEnv:
+      - name: CLIPROXY_API_KEY
+        valueFrom:
+          secretKeyRef:
+            name: agentgateway-secret
+            key: CLIPROXY_API_KEY
+      - name: KRITIKA_API_KEY
+        valueFrom:
+          secretKeyRef:
+            name: agentgateway-secret
+            key: KRITIKA_API_KEY
+    resources:
+      requests:
+        cpu: 25m
+        memory: 128Mi
+      limits:
+        memory: 256Mi
+    config:
+      llm:
+        port: 4000
+        policies:
+          apiKey:
+            mode: strict
+            keys:
+              - key: $KRITIKA_API_KEY
+                metadata:
+                  client: kritika
+        models:
+          - name: gpt-*
+            provider:
+              custom:
+                formats:
+                  - type: completions
+                  - type: responses
+            params:
+              baseUrl: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+              apiKey: $CLIPROXY_API_KEY
