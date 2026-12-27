@@ -10,7 +10,7 @@ spec:
   chart:
     spec:
       chart: snapshot-controller
-      version: 4.2.0
+      version: 5.4.1
       sourceRef:
         kind: HelmRepository
         name: piraeus
@@ -28,6 +28,9 @@ spec:
   uninstall:
     keepHistory: false
   values:
+    # The chart now owns the CRDs. Without this, an uninstall or rollback would delete
+    # them, and every VolumeSnapshot with them.
+    keepCRDs: true
     controller:
       resources:
         requests:
