@@ -77,3 +77,12 @@ spec:
             params:
               baseUrl: http://cliproxyapi.ai.svc.cluster.local:8317/v1
               apiKey: $CLIPROXY_API_KEY
+          - name: claude-*
+            provider:
+              custom:
+                formats:
+                  - type: completions
+                  - type: messages
+            params:
+              baseUrl: http://cliproxyapi.ai.svc.cluster.local:8317/v1
+              apiKey: $CLIPROXY_API_KEY
