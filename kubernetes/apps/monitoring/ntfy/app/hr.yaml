@@ -42,10 +42,10 @@ spec:
               tag: v2.38.4
             resources:
               requests:
-                cpu: 50m
-                memory: 128Mi
+                cpu: 10m
+                memory: 48Mi
               limits:
-                memory: 256Mi
+                memory: 128Mi
     service:
       app:
         controller: ntfy

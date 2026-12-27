@@ -19,9 +19,10 @@ spec:
           image: mirror.gcr.io/envoyproxy/envoy:v1.40.2
           resources:
             requests:
-              cpu: 100m
+              cpu: 50m
+              memory: 128Mi
             limits:
-              memory: 2Gi
+              memory: 512Mi
         patch:
           type: StrategicMerge
           value:
@@ -41,6 +42,10 @@ spec:
                           containerPort: 10443
                           hostPort: 443
                           protocol: TCP
+                    - name: shutdown-manager
+                      resources:
+                        limits:
+                          memory: 96Mi
       envoyService:
         type: ClusterIP
         externalTrafficPolicy: Local

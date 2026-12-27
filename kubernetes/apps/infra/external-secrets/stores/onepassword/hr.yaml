@@ -70,9 +70,9 @@ spec:
             resources: &resources
               requests:
                 cpu: 10m
-                memory: 128M
+                memory: 32Mi
               limits:
-                memory: 256M
+                memory: 128Mi
           sync:
             image:
               repository: docker.io/1password/connect-sync

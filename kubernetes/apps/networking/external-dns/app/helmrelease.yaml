@@ -44,7 +44,7 @@ spec:
       - --gateway-name=envoy
     resources:
       requests:
-        memory: 48Mi
+        memory: 64Mi
       limits:
         memory: 256Mi
     logLevel: debug

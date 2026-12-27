@@ -44,9 +44,10 @@ spec:
                   name: odoo-secrets
             resources:
               requests:
-                memory: 256Mi
+                cpu: 50m
+                memory: 192Mi
               limits:
-                memory: 2Gi
+                memory: 1Gi
           code:
             image:
               repository: ghcr.io/coder/code-server
@@ -65,7 +66,7 @@ spec:
               requests:
                 memory: 64Mi
               limits:
-                memory: 1Gi
+                memory: 384Mi
 
 
     service:

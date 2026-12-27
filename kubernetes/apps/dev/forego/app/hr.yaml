@@ -111,7 +111,7 @@ spec:
           requests:
             memory: 32Mi
           limits:
-            memory: 256Mi
+            memory: 128Mi
         imagePullPolicy: Always
         args:
           - "-policy-fname"
@@ -177,7 +177,8 @@ spec:
 
     resources:
       requests:
-        memory: 1Gi
+        cpu: 50m
+        memory: 512Mi
       limits:
         memory: 2Gi
 

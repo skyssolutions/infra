@@ -113,7 +113,7 @@ spec:
         requests:
           memory: 16Mi
         limits:
-          memory: 128Mi
+          memory: 64Mi
       image:
         repository: docker.io/goharbor/harbor-portal
         tag: v2.16.0
@@ -135,7 +135,7 @@ spec:
         requests:
           memory: 32Mi
         limits:
-          memory: 512Mi
+          memory: 256Mi
       image:
         repository: docker.io/goharbor/harbor-jobservice
         tag: v2.16.0
@@ -144,9 +144,9 @@ spec:
       registry:
         resources:
           requests:
-            memory: 64Mi
+            memory: 32Mi
           limits:
-            memory: 512Mi
+            memory: 256Mi
         image:
           repository: docker.io/goharbor/registry-photon
           tag: v2.16.0
@@ -155,7 +155,7 @@ spec:
           requests:
             memory: 32Mi
           limits:
-            memory: 128Mi
+            memory: 96Mi
         image:
           repository: docker.io/goharbor/harbor-registryctl
           tag: v2.16.0
@@ -171,6 +171,13 @@ spec:
       enabled: false
     trivy:
       enabled: true
+      resources:
+        requests:
+          cpu: 20m
+          memory: 64Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
       image:
         repository: docker.io/goharbor/trivy-adapter-photon
         tag: v2.16.0
@@ -198,9 +205,9 @@ spec:
       internal:
         resources:
           requests:
-            memory: 32Mi
+            memory: 16Mi
           limits:
-            memory: 256Mi
+            memory: 96Mi
         image:
           repository: docker.io/goharbor/valkey-photon
           tag: v2.16.0
@@ -227,9 +234,9 @@ spec:
       replicas: 1
       resources:
         requests:
-          memory: 16Mi
+          memory: 24Mi
         limits:
-          memory: 128Mi
+          memory: 96Mi
       revisionHistoryLimit: 3
       image:
         repository: docker.io/goharbor/harbor-exporter

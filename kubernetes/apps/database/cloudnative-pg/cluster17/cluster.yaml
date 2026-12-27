@@ -17,9 +17,10 @@ spec:
   enableSuperuserAccess: true
   resources:
     requests:
-      memory: 256Mi
+      cpu: 100m
+      memory: 320Mi
     limits:
-      memory: 2Gi
+      memory: 1Gi
   postgresql:
     parameters:
       max_connections: "600"
