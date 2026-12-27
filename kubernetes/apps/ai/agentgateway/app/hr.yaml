@@ -67,6 +67,9 @@ spec:
     oidc:
       enabled: true
     extraVolumes:
+      - name: catalog
+        configMap:
+          name: agentgateway-model-catalog
       - name: oidc
         secret:
           secretName: agentgateway-oidc
@@ -74,6 +77,9 @@ spec:
             - key: jwks.json
               path: jwks.json
     extraVolumeMounts:
+      - name: catalog
+        mountPath: /catalog
+        readOnly: true
       - name: oidc
         mountPath: /oidc
         readOnly: true
@@ -89,6 +95,8 @@ spec:
           url: $ANALYTICS_DATABASE_URL
         standardAttributes:
           user: apiKey.name
+        modelCatalog:
+          - file: /catalog/model-catalog.json
       frontendPolicies:
         logging:
           database:
@@ -135,6 +143,7 @@ spec:
           - name: gpt-*
             provider:
               custom:
+                providerOverride: openai
                 formats:
                   - type: completions
                   - type: responses
@@ -144,6 +153,7 @@ spec:
           - name: claude-*
             provider:
               custom:
+                providerOverride: anthropic
                 formats:
                   - type: completions
                   - type: messages
@@ -153,6 +163,7 @@ spec:
           - name: copilot/*
             provider:
               custom:
+                providerOverride: copilot
                 formats:
                   - type: completions
                   - type: responses
