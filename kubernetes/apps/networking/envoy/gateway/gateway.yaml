@@ -3,7 +3,7 @@ kind: Gateway
 metadata:
   name: envoy
   annotations:
-    external-dns.alpha.kubernetes.io/target: ingress.${SECRET_DOMAIN_2}
+    external-dns.kubernetes.io/target: ingress.${SECRET_DOMAIN_2}
 spec:
   gatewayClassName: envoy
   listeners:
