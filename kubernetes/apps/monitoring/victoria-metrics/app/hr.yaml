@@ -132,9 +132,13 @@ spec:
       fullnameOverride: grafana
       deploymentStrategy:
         type: Recreate
-      # The chart generates the admin password once and keeps it in the `grafana` Secret
-      adminUser: admin
       grafana.ini:
+        # No login: the SecurityPolicy only lets the admin addresses in
+        auth:
+          disable_login_form: true
+        auth.anonymous:
+          enabled: true
+          org_role: Editor
         server:
           root_url: https://grafana.${SECRET_DOMAIN_2}
         analytics:
