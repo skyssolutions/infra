@@ -9,3 +9,9 @@ resources:
   - ./networkpolicy.yaml
   - ./ocirepo.yaml
   - ./securitypolicy.yaml
+configMapGenerator:
+  - name: agentgateway-model-catalog
+    files:
+      - ./model-catalog.json
+generatorOptions:
+  disableNameSuffixHash: true
