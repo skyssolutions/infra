@@ -82,7 +82,7 @@ spec:
     image:
       registry: "code.vector.fi"
       repository: vector/forgejo
-      tag: "17.0.5-vector.1-rootless"
+      tag: "17.0.6-vector.1-rootless"
       rootless: true
 
     podSecurityContext:
@@ -107,6 +107,11 @@ spec:
     extraContainers:
       - name: anubis
         image: ghcr.io/techarohq/anubis:v1.29.1
+        resources:
+          requests:
+            memory: 32Mi
+          limits:
+            memory: 128Mi
         imagePullPolicy: Always
         args:
           - "-policy-fname"
@@ -151,8 +156,8 @@ spec:
     httpRoute:
       enabled: true
       annotations:
-        external-dns.alpha.kubernetes.io/cloudflare-proxied: "false"
-        external-dns.alpha.kubernetes.io/target: ingress.${SECRET_DOMAIN_2}
+        external-dns.kubernetes.io/cloudflare-proxied: "false"
+        external-dns.kubernetes.io/target: ingress.${SECRET_DOMAIN_2}
       parentRefs:
         - name: envoy
           group: gateway.networking.k8s.io
@@ -172,7 +177,8 @@ spec:
 
     resources:
       requests:
-        memory: 1Gi
+        cpu: 50m
+        memory: 512Mi
       limits:
         memory: 2Gi
 

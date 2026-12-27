@@ -2,7 +2,7 @@
 instance:
   distribution:
     # renovate: datasource=github-releases depName=fluxcd/flux2
-    version: 2.10.1
+    version: 2.10.2
   cluster:
     networkPolicy: false
   components:
@@ -43,11 +43,33 @@ instance:
                 containers:
                   - name: manager
                     resources:
+                      requests:
+                        cpu: 50m
+                        memory: 128Mi
                       limits:
-                        memory: 2Gi
+                        memory: 1Gi
         target:
           kind: Deployment
           name: (kustomize-controller|helm-controller|source-controller)
+      - patch: |
+          apiVersion: apps/v1
+          kind: Deployment
+          metadata:
+            name: all
+          spec:
+            template:
+              spec:
+                containers:
+                  - name: manager
+                    resources:
+                      requests:
+                        cpu: 20m
+                        memory: 48Mi
+                      limits:
+                        memory: 256Mi
+        target:
+          kind: Deployment
+          name: notification-controller
       # Enable in-memory kustomize builds
       # Ref: https://fluxcd.io/flux/installation/configuration/vertical-scaling/#enable-in-memory-kustomize-builds
       - patch: |

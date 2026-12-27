@@ -15,3 +15,9 @@ spec:
         name: emberstack
         namespace: flux-system
       interval: 5m
+  values:
+    resources:
+      requests:
+        memory: 200Mi
+      limits:
+        memory: 512Mi

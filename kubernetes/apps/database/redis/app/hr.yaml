@@ -81,8 +81,9 @@ spec:
           failureThreshold: 5
     resources:
       requests:
-        memory: 204Mi
+        cpu: 20m
+        memory: 32Mi
       limits:
-        memory: 241Mi
+        memory: 128Mi
     env:
       REDIS_PORT: "6379"

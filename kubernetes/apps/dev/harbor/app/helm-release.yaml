@@ -36,8 +36,8 @@ spec:
           secretName: "harbor-tls"
       route:
         annotations:
-          external-dns.alpha.kubernetes.io/target: ingress.${SECRET_DOMAIN_2}
-          external-dns.alpha.kubernetes.io/cloudflare-proxied: "false"
+          external-dns.kubernetes.io/target: ingress.${SECRET_DOMAIN_2}
+          external-dns.kubernetes.io/cloudflare-proxied: "false"
         parentRefs:
           - name: envoy
             namespace: networking
@@ -109,11 +109,21 @@ spec:
     existingSecretSecretKey: "harbor-secrets"
 
     portal:
+      resources:
+        requests:
+          memory: 16Mi
+        limits:
+          memory: 64Mi
       image:
         repository: docker.io/goharbor/harbor-portal
         tag: v2.16.0
       revisionHistoryLimit: 3
     core:
+      resources:
+        requests:
+          memory: 96Mi
+        limits:
+          memory: 512Mi
       image:
         repository: docker.io/goharbor/harbor-core
         tag: v2.16.0
@@ -121,16 +131,31 @@ spec:
       podAnnotations:
         secret.reloader.stakater.com/reload: "harbor-secrets"
     jobservice:
+      resources:
+        requests:
+          memory: 32Mi
+        limits:
+          memory: 256Mi
       image:
         repository: docker.io/goharbor/harbor-jobservice
         tag: v2.16.0
       revisionHistoryLimit: 3
     registry:
       registry:
+        resources:
+          requests:
+            memory: 32Mi
+          limits:
+            memory: 256Mi
         image:
           repository: docker.io/goharbor/registry-photon
           tag: v2.16.0
       controller:
+        resources:
+          requests:
+            memory: 32Mi
+          limits:
+            memory: 96Mi
         image:
           repository: docker.io/goharbor/harbor-registryctl
           tag: v2.16.0
@@ -146,6 +171,13 @@ spec:
       enabled: false
     trivy:
       enabled: true
+      resources:
+        requests:
+          cpu: 20m
+          memory: 64Mi
+        limits:
+          cpu: "1"
+          memory: 1Gi
       image:
         repository: docker.io/goharbor/trivy-adapter-photon
         tag: v2.16.0
@@ -171,6 +203,11 @@ spec:
     redis:
       type: internal
       internal:
+        resources:
+          requests:
+            memory: 16Mi
+          limits:
+            memory: 96Mi
         image:
           repository: docker.io/goharbor/valkey-photon
           tag: v2.16.0
@@ -195,6 +232,11 @@ spec:
 
     exporter:
       replicas: 1
+      resources:
+        requests:
+          memory: 24Mi
+        limits:
+          memory: 96Mi
       revisionHistoryLimit: 3
       image:
         repository: docker.io/goharbor/harbor-exporter

@@ -24,3 +24,9 @@ spec:
       maxParallel: 4
     data:
       compression: bzip2
+  instanceSidecarConfiguration:
+    resources:
+      requests:
+        memory: 64Mi
+      limits:
+        memory: 1536Mi

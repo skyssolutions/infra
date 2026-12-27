@@ -42,6 +42,12 @@ spec:
             envFrom:
               - secretRef:
                   name: odoo-secrets
+            resources:
+              requests:
+                cpu: 50m
+                memory: 192Mi
+              limits:
+                memory: 1Gi
           code:
             image:
               repository: ghcr.io/coder/code-server
@@ -56,6 +62,11 @@ spec:
               - --port
               - "8081"
               - "/mnt/extra-addons"
+            resources:
+              requests:
+                memory: 64Mi
+              limits:
+                memory: 384Mi
 
 
     service:
@@ -75,7 +86,7 @@ spec:
     route:
       app:
         annotations:
-          external-dns.alpha.kubernetes.io/target: "ingress-cf.${SECRET_DOMAIN_2}"
+          external-dns.kubernetes.io/target: "ingress-cf.${SECRET_DOMAIN_2}"
         hostnames:
           - "erp.${SECRET_DOMAIN_2}"
         parentRefs:
