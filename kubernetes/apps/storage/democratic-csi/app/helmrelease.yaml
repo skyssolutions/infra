@@ -32,6 +32,11 @@ spec:
       enabled: true
       strategy: node
       externalProvisioner:
+        resources:
+          requests:
+            memory: 32Mi
+          limits:
+            memory: 128Mi
         args:
           - --v=9
           - --timeout=90s
@@ -46,12 +51,24 @@ spec:
           - --enable-capacity=true
           - --capacity-ownerref-level=1
 
+      externalAttacher:
+        resources:
+          requests:
+            memory: 32Mi
+          limits:
+            memory: 128Mi
+
       # distributed support is not yet ready
       externalResizer:
         enabled: false
 
       externalSnapshotter:
         enabled: true
+        resources:
+          requests:
+            memory: 32Mi
+          limits:
+            memory: 128Mi
         extraArgs:
           - --leader-election=false
           - --node-deployment=true
@@ -64,12 +81,36 @@ spec:
         logLevel: debug
 
     node:
+      cleanup:
+        resources:
+          requests:
+            memory: 8Mi
+          limits:
+            memory: 64Mi
+      driverRegistrar:
+        resources:
+          requests:
+            memory: 16Mi
+          limits:
+            memory: 64Mi
       driver:
+        resources:
+          requests:
+            memory: 128Mi
+          limits:
+            memory: 512Mi
         image:
           registry: ghcr.io/democratic-csi/democratic-csi
           tag: next
           pullPolicy: Always
         logLevel: debug
+
+    csiProxy:
+      resources:
+        requests:
+          memory: 16Mi
+        limits:
+          memory: 64Mi
 
     csiDriver:
       name: "org.democratic-csi.zfs-local-dataset"

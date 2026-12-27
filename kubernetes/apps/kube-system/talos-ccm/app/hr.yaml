@@ -29,5 +29,12 @@ spec:
       - node-csr-approval
       - node-ipam-controller
 
+    resources:
+      requests:
+        cpu: 10m
+        memory: 64Mi
+      limits:
+        memory: 128Mi
+
     daemonSet:
       enabled: true

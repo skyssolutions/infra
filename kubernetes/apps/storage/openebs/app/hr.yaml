@@ -44,4 +44,15 @@ spec:
           # Installed with the Snapshot Controller
           enabled: false
     zfsNode:
+      resources:
+        requests:
+          memory: 32Mi
+        limits:
+          memory: 256Mi
       encrKeysDir: /var/openebs/keys
+    zfsController:
+      resources:
+        requests:
+          memory: 32Mi
+        limits:
+          memory: 128Mi

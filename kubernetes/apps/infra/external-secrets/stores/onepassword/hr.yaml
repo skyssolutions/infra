@@ -109,7 +109,7 @@ spec:
                   initialDelaySeconds: 15
               startup:
                 enabled: false
-              resources: *resources
+            resources: *resources
         pod:
           securityContext:
             runAsUser: 999

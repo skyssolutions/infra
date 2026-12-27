@@ -107,6 +107,11 @@ spec:
     extraContainers:
       - name: anubis
         image: ghcr.io/techarohq/anubis:v1.29.1
+        resources:
+          requests:
+            memory: 32Mi
+          limits:
+            memory: 256Mi
         imagePullPolicy: Always
         args:
           - "-policy-fname"
