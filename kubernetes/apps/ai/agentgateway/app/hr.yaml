@@ -33,13 +33,6 @@ spec:
             port: 4001
             targetPort: 4001
             protocol: TCP
-    extraInitContainers:
-      - name: init-db
-        image: ghcr.io/onedr0p/postgres-init:16.8
-        imagePullPolicy: IfNotPresent
-        envFrom:
-          - secretRef:
-              name: agentgateway-db-init
     extraEnv:
       - name: ANALYTICS_DATABASE_URL
         valueFrom:
