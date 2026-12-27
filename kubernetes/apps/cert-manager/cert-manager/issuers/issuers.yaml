@@ -29,6 +29,7 @@ spec:
         selector:
           dnsZones:
             - "${SECRET_DOMAIN_3}"
+            - "${SECRET_DOMAIN_4}"
       #- dns01:
       #    rfc2136:
       #      nameserver: ns1.kapsi.fi

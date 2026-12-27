@@ -5,13 +5,13 @@ metadata:
   name: agentgateway
 spec:
   hostnames:
-    - llm.${SECRET_DOMAIN_3}
+    - llm.${SECRET_DOMAIN_4}
   parentRefs:
     - group: gateway.networking.k8s.io
       kind: Gateway
       name: envoy
       namespace: networking
-      sectionName: https3
+      sectionName: https4
   rules:
     - matches:
         - path:
