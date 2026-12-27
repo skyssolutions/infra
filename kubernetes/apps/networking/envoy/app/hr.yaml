@@ -9,11 +9,24 @@ spec:
     kind: OCIRepository
     name: envoy-gateway
   interval: 30m
+  install:
+    crds: Create
+  upgrade:
+    crds: CreateReplace
   values:
+    deployment:
+      envoyGateway:
+        resources:
+          requests:
+            cpu: 20m
+            memory: 128Mi
+          limits:
+            memory: 384Mi
     config:
       envoyGateway:
         extensionApis:
           enableBackend: true
+          enableEnvoyPatchPolicy: true
         provider:
           type: Kubernetes
           kubernetes:

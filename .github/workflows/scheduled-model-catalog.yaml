@@ -1,0 +1,88 @@
+name: "Schedule: Model Catalog"
+
+on: # yamllint disable-line rule:truthy
+  workflow_dispatch:
+  schedule:
+    - cron: "0 5 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-catalog
+
+env:
+  APP_DIR: kubernetes/apps/ai/agentgateway/app
+  BRANCH: bot/agentgateway-model-catalog
+  SOURCE: https://raw.githubusercontent.com/agentgateway/agentgateway/main/catalog/model-catalog.json
+
+jobs:
+  update:
+    name: Update Model Catalog
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate Token
+        uses: actions/create-github-app-token@v3
+        id: app-token
+        with:
+          app-id: "${{ secrets.BOT_APP_ID }}"
+          private-key: "${{ secrets.BOT_APP_PRIVATE_KEY }}"
+
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          token: "${{ steps.app-token.outputs.token }}"
+
+      - name: Build Catalog
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "${SOURCE}" -o /tmp/source.json
+          jq '{
+            metadata,
+            providers: {
+              openai: (.providers.openai | .models |= with_entries(select(.key | startswith("gpt-")))),
+              anthropic: (.providers.anthropic | .models |= with_entries(select(.key | startswith("claude-")))),
+              copilot: (.providers.copilot | .models |= with_entries(.key |= "copilot/" + .))
+            }
+          }' /tmp/source.json > /tmp/model-catalog.json
+          jq -e '[.providers[].models | length] | all(. > 0)' /tmp/model-catalog.json > /dev/null
+          if cmp -s <(jq -S .providers /tmp/model-catalog.json) <(jq -S .providers "${APP_DIR}/model-catalog.json"); then
+            echo "changed=false" >> "${GITHUB_OUTPUT}"
+          else
+            echo "changed=true" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Validate Catalog
+        if: steps.build.outputs.changed == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$(yq '.spec.ref.tag' "${APP_DIR}/ocirepo.yaml")"
+          config="$(jq -c '{config: {modelCatalog: [{inline: .}]}}' /tmp/model-catalog.json)"
+          docker run -d --name agentgateway "cr.agentgateway.dev/agentgateway:${tag}" -c "${config}"
+          sleep 5
+          docker logs agentgateway 2>&1 | tee /tmp/agentgateway.log | grep -vF 'loaded config' | cut -c1-300 || true
+          docker rm -f agentgateway > /dev/null
+          grep -qF 'model catalog loaded' /tmp/agentgateway.log
+
+      - name: Open Pull Request
+        if: steps.build.outputs.changed == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: "${{ steps.app-token.outputs.token }}"
+          BOT_NAME: "${{ secrets.BOT_USERNAME }}[bot]"
+          BOT_EMAIL: "${{ secrets.BOT_USER_ID }}+${{ secrets.BOT_USERNAME }}[bot]@users.noreply.github.com"
+          TITLE: "chore(ai): update agentgateway model prices"
+        run: |
+          set -euo pipefail
+          git config user.name "${BOT_NAME}"
+          git config user.email "${BOT_EMAIL}"
+          git switch -C "${BRANCH}"
+          cp /tmp/model-catalog.json "${APP_DIR}/model-catalog.json"
+          git commit -am "${TITLE}"
+          git push --force origin "${BRANCH}"
+          if [[ "$(gh pr list --head "${BRANCH}" --state open --json number --jq length)" == "0" ]]; then
+            gh pr create --head "${BRANCH}" --title "${TITLE}" --body "Updates the model prices from the catalog agentgateway publishes."
+          fi

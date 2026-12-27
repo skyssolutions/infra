@@ -9,7 +9,7 @@ spec:
   chart:
     spec:
       chart: forgejo
-      version: 16.2.0
+      version: 17.3.5
       sourceRef:
         kind: HelmRepository
         name: forgejo-helm
@@ -80,9 +80,9 @@ spec:
     strategy:
       type: 'Recreate'
     image:
-      registry: "code.forgejo.org"
-      repository: forgejo/forgejo
-      tag: "14.0.2"
+      registry: "code.vector.fi"
+      repository: vector/forgejo
+      tag: "17.0.6-vector.1-rootless"
       rootless: true
 
     podSecurityContext:
@@ -106,7 +106,12 @@ spec:
 
     extraContainers:
       - name: anubis
-        image: ghcr.io/techarohq/anubis:v1.25.0
+        image: ghcr.io/techarohq/anubis:v1.29.1
+        resources:
+          requests:
+            memory: 32Mi
+          limits:
+            memory: 128Mi
         imagePullPolicy: Always
         args:
           - "-policy-fname"
@@ -121,6 +126,8 @@ spec:
             value: '10'
           - name: 'SERVE_ROBOTS_TXT'
             value: 'true'
+#          - name: 'SLOG_LEVEL'
+#            value: "DEBUG"
           - name: ED25519_PRIVATE_KEY_HEX
             valueFrom:
               secretKeyRef:
@@ -149,8 +156,8 @@ spec:
     httpRoute:
       enabled: true
       annotations:
-        external-dns.alpha.kubernetes.io/cloudflare-proxied: "false"
-        external-dns.alpha.kubernetes.io/target: ingress.${SECRET_DOMAIN_2}
+        external-dns.kubernetes.io/cloudflare-proxied: "false"
+        external-dns.kubernetes.io/target: ingress.${SECRET_DOMAIN_2}
       parentRefs:
         - name: envoy
           group: gateway.networking.k8s.io
@@ -158,6 +165,8 @@ spec:
           namespace: networking
       hostnames:
         - "git.${SECRET_DOMAIN_2}"
+      port: 8080
+
     ingress:
       enabled: false
 
@@ -168,7 +177,8 @@ spec:
 
     resources:
       requests:
-        memory: 1Gi
+        cpu: 50m
+        memory: 512Mi
       limits:
         memory: 2Gi
 

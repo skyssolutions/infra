@@ -5,3 +5,4 @@ resources:
   - ./namespace.yaml
   - ./ntfy/ks.yaml
   - ./apprise/ks.yaml
+  - ./victoria-metrics/ks.yaml
