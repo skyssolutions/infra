@@ -49,6 +49,11 @@ spec:
           secretKeyRef:
             name: agentgateway-secret
             key: KRITIKA_API_KEY
+      - name: VECTOR_KRITIKKA_API_KEY
+        valueFrom:
+          secretKeyRef:
+            name: agentgateway-secret
+            key: VECTOR_KRITIKKA_API_KEY
       - name: OIDC_CLIENT_ID
         valueFrom:
           secretKeyRef:
@@ -80,9 +85,10 @@ spec:
         memory: 256Mi
     config:
       config:
-        logging:
-          database:
-            url: $ANALYTICS_DATABASE_URL
+        database:
+          url: $ANALYTICS_DATABASE_URL
+        standardAttributes:
+          user: apiKey.name
       frontendPolicies:
         logging:
           database:
@@ -113,7 +119,18 @@ spec:
             keys:
               - key: $KRITIKA_API_KEY
                 metadata:
-                  client: kritika
+                  name: kritika
+              - key: $VECTOR_KRITIKKA_API_KEY
+                metadata:
+                  name: vector-kritikka
+                budgets:
+                  - name: daily
+                    limit:
+                      unit: Tokens
+                      amount: 5000000
+                    window:
+                      rolling: 24h
+                    onBudgetExceeded: Block
         models:
           - name: gpt-*
             provider:
