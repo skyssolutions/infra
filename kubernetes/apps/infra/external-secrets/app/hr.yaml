@@ -28,6 +28,11 @@ spec:
   values:
     installCRDs: true
     replicaCount: 1
+    resources:
+      requests:
+        memory: 64Mi
+      limits:
+        memory: 256Mi
 
     crds:
       # -- If true, create CRDs for Cluster External Secret. If set to false you must also set processClusterExternalSecret: false.
@@ -56,11 +61,21 @@ spec:
       interval: 1m
 
     webhook:
+      resources:
+        requests:
+          memory: 32Mi
+        limits:
+          memory: 256Mi
       serviceMonitor:
         enabled: false
         interval: 1m
 
     certController:
+      resources:
+        requests:
+          memory: 64Mi
+        limits:
+          memory: 256Mi
       serviceMonitor:
         enabled: false
         interval: 1m

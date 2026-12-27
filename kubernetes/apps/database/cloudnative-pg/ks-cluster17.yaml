@@ -6,6 +6,7 @@ metadata:
 spec:
   dependsOn:
     - name: database-cloudnative-pg
+    - name: cnpg-plugin-barman-cloud
   path: ./kubernetes/apps/database/cloudnative-pg/cluster17
   prune: true
   sourceRef:

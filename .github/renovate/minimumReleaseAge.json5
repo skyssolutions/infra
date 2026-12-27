@@ -5,6 +5,11 @@
       "description": "Lower minimum release age for Forgejo",
       "matchPackageNames": ["forgejo", "forgejo/forgejo", "code.forgejo.org/forgejo/forgejo", "code.forgejo.org/forgejo-helm/forgejo"],
       "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "code.vector.fi registry does not expose release timestamps, so don't hold updates waiting for one",
+      "matchPackageNames": ["code.vector.fi/**"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
     }
   ]
 }
