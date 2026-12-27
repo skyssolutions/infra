@@ -1,0 +1,229 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: victoria-metrics
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: victoria-metrics-k8s-stack
+      version: 0.102.0
+      sourceRef:
+        kind: HelmRepository
+        name: victoria-metrics
+        namespace: flux-system
+  maxHistory: 3
+  install:
+    crds: CreateReplace
+    remediation:
+      retries: 3
+  upgrade:
+    crds: CreateReplace
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    fullnameOverride: victoria-metrics
+
+    vmsingle:
+      spec:
+        retentionPeriod: 30d
+        storage:
+          storageClassName: zfs
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+        resources:
+          requests:
+            cpu: 50m
+            memory: 256Mi
+          limits:
+            memory: 768Mi
+
+    # Scrapes everything, including the ServiceMonitors and PodMonitors the
+    # operator converts from other charts.
+    vmagent:
+      spec:
+        scrapeInterval: 30s
+        resources:
+          requests:
+            cpu: 20m
+            memory: 96Mi
+          limits:
+            memory: 256Mi
+
+    # No alerting yet
+    vmalert:
+      enabled: false
+    alertmanager:
+      enabled: false
+    defaultRules:
+      enabled: false
+
+    # The sync job pulls dashboards from the master branch of several repos.
+    # Grafana gets pinned dashboards below instead.
+    defaultDashboards:
+      enabled: false
+    syncJob:
+      enabled: false
+
+    # Talos only serves these on localhost
+    kubeControllerManager:
+      enabled: false
+    kubeScheduler:
+      enabled: false
+    kubeEtcd:
+      enabled: false
+    # Many series, not needed for capacity
+    kubeApiServer:
+      enabled: false
+    coreDns:
+      enabled: false
+
+    kubelet:
+      vmScrapes:
+        cadvisor:
+          spec:
+            path: /metrics/cadvisor
+            metricRelabelConfigs:
+              - action: labeldrop
+                regex: (uid|id|name)
+              - action: drop
+                source_labels: [__name__]
+                regex: container_(tasks_state|memory_failures_total|blkio_device_usage_total)
+        probes:
+          enabled: false
+
+    victoria-metrics-operator:
+      admissionWebhooks:
+        enabled: false
+      crds:
+        cleanup:
+          enabled: false
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+        limits:
+          memory: 256Mi
+
+    kube-state-metrics:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 48Mi
+        limits:
+          memory: 128Mi
+
+    prometheus-node-exporter:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 24Mi
+        limits:
+          memory: 64Mi
+
+    grafana:
+      fullnameOverride: grafana
+      deploymentStrategy:
+        type: Recreate
+      # The chart generates the admin password once and keeps it in the `grafana` Secret
+      adminUser: admin
+      grafana.ini:
+        server:
+          root_url: https://grafana.${SECRET_DOMAIN_2}
+        analytics:
+          reporting_enabled: false
+          check_for_updates: false
+          check_for_plugin_updates: false
+        dashboards:
+          default_home_dashboard_path: /var/lib/grafana/dashboards/custom/node-capacity.json
+      persistence:
+        enabled: true
+        storageClassName: zfs
+        size: 1Gi
+      initChownData:
+        enabled: false
+      testFramework:
+        enabled: false
+      rbac:
+        create: false
+      serviceAccount:
+        automountServiceAccountToken: false
+      # Everything is provisioned from files, so the sidecars are not needed
+      sidecar:
+        datasources:
+          enabled: false
+        dashboards:
+          enabled: false
+      datasources:
+        datasources.yaml:
+          apiVersion: 1
+          datasources:
+            - name: VictoriaMetrics
+              uid: victoriametrics
+              type: prometheus
+              access: proxy
+              url: http://vmsingle-victoria-metrics.monitoring.svc.cluster.local:8428
+              isDefault: true
+              jsonData:
+                httpMethod: POST
+                timeInterval: 30s
+      dashboardProviders:
+        dashboardproviders.yaml:
+          apiVersion: 1
+          providers:
+            - name: custom
+              orgId: 1
+              folder: ""
+              type: file
+              options:
+                path: /var/lib/grafana/dashboards/custom
+            - name: kubernetes
+              orgId: 1
+              folder: Kubernetes
+              type: file
+              options:
+                path: /var/lib/grafana/dashboards/kubernetes
+            - name: victoriametrics
+              orgId: 1
+              folder: VictoriaMetrics
+              type: file
+              options:
+                path: /var/lib/grafana/dashboards/victoriametrics
+      dashboardsConfigMaps:
+        custom: grafana-dashboards
+      dashboards:
+        kubernetes:
+          node-exporter-full:
+            gnetId: 1860
+            revision: 46
+            datasource: VictoriaMetrics
+          k8s-views-global:
+            gnetId: 15757
+            revision: 47
+            datasource: VictoriaMetrics
+          k8s-views-namespaces:
+            gnetId: 15758
+            revision: 48
+            datasource: VictoriaMetrics
+          k8s-views-pods:
+            gnetId: 15760
+            revision: 43
+            datasource: VictoriaMetrics
+        victoriametrics:
+          single-node:
+            gnetId: 10229
+            revision: 65
+            datasource: VictoriaMetrics
+      resources:
+        requests:
+          cpu: 20m
+          memory: 160Mi
+        limits:
+          memory: 512Mi
