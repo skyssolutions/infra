@@ -24,6 +24,15 @@ spec:
     gateway:
       service:
         type: ClusterIP
+        ports:
+          - name: http
+            port: 80
+            targetPort: 4000
+            protocol: TCP
+          - name: ui
+            port: 4001
+            targetPort: 4001
+            protocol: TCP
     extraEnv:
       - name: CLIPROXY_API_KEY
         valueFrom:
@@ -42,8 +51,15 @@ spec:
       limits:
         memory: 256Mi
     config:
+      gateways:
+        default:
+          port: 4000
+        admin:
+          port: 4001
+      ui:
+        gateways: [admin]
       llm:
-        port: 4000
+        gateways: [default]
         policies:
           apiKey:
             mode: strict
