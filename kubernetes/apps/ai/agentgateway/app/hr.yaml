@@ -34,6 +34,11 @@ spec:
             targetPort: 4001
             protocol: TCP
     extraEnv:
+      - name: ANALYTICS_DATABASE_URL
+        valueFrom:
+          secretKeyRef:
+            name: agentgateway-secret
+            key: ANALYTICS_DATABASE_URL
       - name: CLIPROXY_API_KEY
         valueFrom:
           secretKeyRef:
@@ -51,6 +56,14 @@ spec:
       limits:
         memory: 256Mi
     config:
+      config:
+        logging:
+          database:
+            url: $ANALYTICS_DATABASE_URL
+      frontendPolicies:
+        logging:
+          database:
+            llm: metadata
       gateways:
         default:
           port: 4000
