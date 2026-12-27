@@ -134,10 +134,40 @@ spec:
         enabled: false
       deploymentStrategy:
         type: Recreate
-      # The chart generates the admin password once and keeps it in the `grafana` Secret
-      adminUser: admin
+      annotations:
+        reloader.stakater.com/auto: "true"
+      env:
+        # Single sign-on only: no local admin account
+        GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+      envValueFrom:
+        GF_AUTH_GENERIC_OAUTH_CLIENT_ID:
+          secretKeyRef:
+            name: grafana-oidc
+            key: OIDC_CLIENT_ID
+        GF_AUTH_GENERIC_OAUTH_CLIENT_SECRET:
+          secretKeyRef:
+            name: grafana-oidc
+            key: OIDC_CLIENT_SECRET
       grafana.ini:
-        # Public, so the login is the only protection. /metrics needs no login, so it is off.
+        auth:
+          disable_login_form: true
+          signout_redirect_url: https://id.skylab.fi/application/o/grafana/end-session/
+        auth.basic:
+          enabled: false
+        auth.generic_oauth:
+          enabled: true
+          name: authentik
+          auto_login: true
+          allow_sign_up: true
+          use_pkce: true
+          scopes: openid profile email
+          auth_url: https://id.skylab.fi/application/o/authorize/
+          token_url: https://id.skylab.fi/application/o/token/
+          api_url: https://id.skylab.fi/application/o/userinfo/
+          # Only this group gets in; strict mode refuses everyone else
+          role_attribute_path: contains(groups[*], 'authentik Admins') && 'Admin'
+          role_attribute_strict: true
+        # Public, and /metrics needs no login
         metrics:
           enabled: false
         security:
