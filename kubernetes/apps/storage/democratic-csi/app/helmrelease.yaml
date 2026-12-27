@@ -86,7 +86,7 @@ spec:
           requests:
             memory: 8Mi
           limits:
-            memory: 64Mi
+            memory: 32Mi
       driverRegistrar:
         resources:
           requests:
@@ -98,7 +98,7 @@ spec:
           requests:
             memory: 128Mi
           limits:
-            memory: 512Mi
+            memory: 320Mi
         image:
           registry: ghcr.io/democratic-csi/democratic-csi
           tag: next
@@ -108,9 +108,9 @@ spec:
     csiProxy:
       resources:
         requests:
-          memory: 16Mi
+          memory: 8Mi
         limits:
-          memory: 64Mi
+          memory: 32Mi
 
     csiDriver:
       name: "org.democratic-csi.zfs-local-dataset"

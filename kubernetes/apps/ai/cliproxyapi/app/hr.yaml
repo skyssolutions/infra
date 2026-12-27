@@ -65,10 +65,10 @@ spec:
                 drop: ["ALL"]
             resources:
               requests:
-                cpu: 25m
+                cpu: 10m
                 memory: 64Mi
               limits:
-                memory: 512Mi
+                memory: 256Mi
     service:
       app:
         controller: *app
