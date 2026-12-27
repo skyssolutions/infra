@@ -15,7 +15,6 @@ spec:
               protocol: TCP
             - port: "15020"
               protocol: TCP
-    # The admin UI has no login of its own.
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: networking

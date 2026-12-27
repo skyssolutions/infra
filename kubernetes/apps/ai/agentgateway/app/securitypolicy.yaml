@@ -33,7 +33,6 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: agentgateway-ui
-  # Not the UI's own OIDC: agentgateway exits when the IdP is down at startup.
   oidc:
     provider:
       issuer: https://${SECRET_ID_DOMAIN}/application/o/agentgateway/
