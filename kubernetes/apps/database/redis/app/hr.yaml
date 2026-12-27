@@ -22,68 +22,82 @@ spec:
   upgrade:
     remediation:
       retries: 5
+  postRenderers:
+    - kustomize:
+        patches:
+          # Selectors are immutable: keep the one the Deployment was created with
+          - target:
+              kind: Deployment
+              name: redis
+            patch: |
+              - op: remove
+                path: /spec/selector/matchLabels/app.kubernetes.io~1controller
   values:
-    global:
-      nameOverride: *app
-    image:
-      repository: redis
-      tag: 8.12.2-alpine
-    controller:
-      type: deployment
+    controllers:
+      redis:
+        containers:
+          app:
+            image:
+              repository: redis
+              tag: 8.12.2-alpine
+            command:
+              - sh
+            args:
+              - -c
+              - >-
+                redis-server
+            env:
+              REDIS_PORT: "6379"
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - sh
+                      - -c
+                      - /health/ping_liveness.sh 5
+                  initialDelaySeconds: 5
+                  timeoutSeconds: 6
+                  periodSeconds: 5
+                  successThreshold: 1
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  exec:
+                    command:
+                      - sh
+                      - -c
+                      - /health/ping_readiness.sh 1
+                  initialDelaySeconds: 5
+                  timeoutSeconds: 2
+                  periodSeconds: 5
+                  successThreshold: 1
+                  failureThreshold: 5
+              startup:
+                enabled: true
+                spec:
+                  failureThreshold: 30
+                  periodSeconds: 5
+            resources:
+              requests:
+                cpu: 20m
+                memory: 32Mi
+              limits:
+                memory: 128Mi
     service:
-      main:
+      app:
+        controller: redis
         ports:
           http:
             port: 6379
-    command:
-      - sh
-    args:
-      - -c
-      - >-
-        redis-server
     persistence:
       healthcheck:
-        enabled: true
-        type: custom
-        mountPath: /health
-        volumeSpec:
-          configMap:
-            name: redis-healthcheck
-            defaultMode: 0755
-    probes:
-      liveness:
-        enabled: true
-        custom: true
-        spec:
-          exec:
-            command:
-              - sh
-              - -c
-              - /health/ping_liveness.sh 5
-          initialDelaySeconds: 5
-          timeoutSeconds: 6
-          periodSeconds: 5
-          successThreshold: 1
-          failureThreshold: 5
-      readiness:
-        enabled: true
-        custom: true
-        spec:
-          exec:
-            command:
-              - sh
-              - -c
-              - /health/ping_readiness.sh 1
-          initialDelaySeconds: 5
-          timeoutSeconds: 2
-          periodSeconds: 5
-          successThreshold: 1
-          failureThreshold: 5
-    resources:
-      requests:
-        cpu: 20m
-        memory: 32Mi
-      limits:
-        memory: 128Mi
-    env:
-      REDIS_PORT: "6379"
+        type: configMap
+        name: redis-healthcheck
+        defaultMode: 0755
+        globalMounts:
+          - path: /health
