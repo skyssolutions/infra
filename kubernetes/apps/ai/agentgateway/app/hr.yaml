@@ -83,9 +83,9 @@ spec:
         gateways: [admin]
         policies:
           oidc:
-            issuer: https://${SECRET_ID_DOMAIN}/application/o/agentgateway/
-            authorizationEndpoint: https://${SECRET_ID_DOMAIN}/application/o/authorize/
-            tokenEndpoint: https://${SECRET_ID_DOMAIN}/application/o/token/
+            issuer: https://id.skylab.fi/application/o/agentgateway/
+            authorizationEndpoint: https://id.skylab.fi/application/o/authorize/
+            tokenEndpoint: https://id.skylab.fi/application/o/token/
             jwks:
               file: /oidc/jwks.json
             clientId: $OIDC_CLIENT_ID
