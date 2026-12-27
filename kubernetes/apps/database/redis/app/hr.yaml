@@ -22,16 +22,6 @@ spec:
   upgrade:
     remediation:
       retries: 5
-  postRenderers:
-    - kustomize:
-        patches:
-          # Selectors are immutable: keep the one the Deployment was created with
-          - target:
-              kind: Deployment
-              name: redis
-            patch: |
-              - op: remove
-                path: /spec/selector/matchLabels/app.kubernetes.io~1controller
   values:
     controllers:
       redis:

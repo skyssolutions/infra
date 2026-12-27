@@ -23,16 +23,6 @@ spec:
       retries: 3
   uninstall:
     keepHistory: false
-  postRenderers:
-    - kustomize:
-        patches:
-          # Selectors are immutable: keep the one the Deployment was created with
-          - target:
-              kind: Deployment
-              name: smtp-relay
-            patch: |
-              - op: remove
-                path: /spec/selector/matchLabels/app.kubernetes.io~1controller
   values:
     controllers:
       smtp-relay:
