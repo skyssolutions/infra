@@ -42,6 +42,11 @@ spec:
             envFrom:
               - secretRef:
                   name: odoo-secrets
+            resources:
+              requests:
+                memory: 256Mi
+              limits:
+                memory: 2Gi
           code:
             image:
               repository: ghcr.io/coder/code-server
@@ -56,6 +61,11 @@ spec:
               - --port
               - "8081"
               - "/mnt/extra-addons"
+            resources:
+              requests:
+                memory: 64Mi
+              limits:
+                memory: 1Gi
 
 
     service:

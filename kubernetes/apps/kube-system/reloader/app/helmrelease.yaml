@@ -28,6 +28,12 @@ spec:
     fullnameOverride: reloader
     reloader:
       reloadStrategy: annotations
+      deployment:
+        resources:
+          requests:
+            memory: 64Mi
+          limits:
+            memory: 256Mi
       podMonitor:
         enabled: true
         namespace: *namespace

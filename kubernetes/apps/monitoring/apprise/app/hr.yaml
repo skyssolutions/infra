@@ -29,6 +29,11 @@ spec:
               tag: 2.4.0
             env:
               TZ: "${TIMEZONE:=Etc/UTC}"
+            resources:
+              requests:
+                memory: 512Mi
+              limits:
+                memory: 1Gi
             probes:
               liveness:
                 enabled: true
