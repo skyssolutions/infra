@@ -4,7 +4,6 @@ kind: Kustomization
 resources:
   - ./hr.yaml
   - ./httproute.yaml
-  - ./securitypolicy.yaml
 configMapGenerator:
   - name: grafana-dashboards
     files:
