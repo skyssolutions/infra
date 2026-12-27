@@ -54,6 +54,11 @@ spec:
           secretKeyRef:
             name: agentgateway-secret
             key: VECTOR_KRITIKKA_API_KEY
+      - name: OPENROUTER_API_KEY
+        valueFrom:
+          secretKeyRef:
+            name: agentgateway-secret
+            key: OPENROUTER_API_KEY
       - name: OIDC_CLIENT_ID
         valueFrom:
           secretKeyRef:
@@ -131,6 +136,7 @@ spec:
               - key: $VECTOR_KRITIKKA_API_KEY
                 metadata:
                   name: vector-kritikka
+                allowedModels: [gpt-*, claude-*, copilot/*]
                 budgets:
                   - name: daily
                     limit:
@@ -171,3 +177,16 @@ spec:
             params:
               baseUrl: http://cliproxyapi.ai.svc.cluster.local:8317/v1
               apiKey: $CLIPROXY_API_KEY
+          - name: openrouter/*
+            provider:
+              custom:
+                providerOverride: openrouter
+                formats:
+                  - type: completions
+                  - type: responses
+                  - type: messages
+            params:
+              baseUrl: https://openrouter.ai/api/v1
+              apiKey: $OPENROUTER_API_KEY
+            finalTransformation:
+              model: llmRequest.model.stripPrefix("openrouter/")
