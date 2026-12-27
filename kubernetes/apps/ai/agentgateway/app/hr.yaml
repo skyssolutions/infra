@@ -49,6 +49,29 @@ spec:
           secretKeyRef:
             name: agentgateway-secret
             key: KRITIKA_API_KEY
+      - name: OIDC_CLIENT_ID
+        valueFrom:
+          secretKeyRef:
+            name: agentgateway-oidc
+            key: OIDC_CLIENT_ID
+      - name: OIDC_CLIENT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: agentgateway-oidc
+            key: OIDC_CLIENT_SECRET
+    oidc:
+      enabled: true
+    extraVolumes:
+      - name: oidc
+        secret:
+          secretName: agentgateway-oidc
+          items:
+            - key: jwks.json
+              path: jwks.json
+    extraVolumeMounts:
+      - name: oidc
+        mountPath: /oidc
+        readOnly: true
     resources:
       requests:
         cpu: 25m
@@ -71,6 +94,17 @@ spec:
           port: 4001
       ui:
         gateways: [admin]
+        policies:
+          oidc:
+            issuer: https://id.skylab.fi/application/o/agentgateway/
+            authorizationEndpoint: https://id.skylab.fi/application/o/authorize/
+            tokenEndpoint: https://id.skylab.fi/application/o/token/
+            jwks:
+              file: /oidc/jwks.json
+            clientId: $OIDC_CLIENT_ID
+            clientSecret: $OIDC_CLIENT_SECRET
+            redirectURI: https://agentgateway.${SECRET_DOMAIN_4}/oauth/callback
+            scopes: [email, profile]
       llm:
         gateways: [default]
         policies:
