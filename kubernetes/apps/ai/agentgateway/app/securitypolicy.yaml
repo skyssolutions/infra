@@ -33,15 +33,6 @@ spec:
     - group: gateway.networking.k8s.io
       kind: HTTPRoute
       name: agentgateway-ui
-  oidc:
-    provider:
-      issuer: https://${SECRET_ID_DOMAIN}/application/o/agentgateway/
-    clientIDRef:
-      name: agentgateway-oidc
-    clientSecret:
-      name: agentgateway-oidc
-    redirectURL: https://agentgateway.${SECRET_DOMAIN_4}/oauth/callback
-    scopes: [openid, email, profile]
   authorization:
     defaultAction: Deny
     rules:
