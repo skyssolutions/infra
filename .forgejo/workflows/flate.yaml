@@ -25,7 +25,7 @@ jobs:
     name: Flate
     runs-on: ubuntu-latest
     container:
-      image: docker.io/library/alpine:3.23
+      image: docker.io/library/alpine:3.25
     steps:
       - name: Install Tools
         shell: sh
