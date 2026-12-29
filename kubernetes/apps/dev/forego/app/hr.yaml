@@ -2,18 +2,15 @@
 apiVersion: helm.toolkit.fluxcd.io/v2
 kind: HelmRelease
 metadata:
-  name: forgejo
+  name: arbinel
   namespace: dev
 spec:
   interval: 15m
-  chart:
-    spec:
-      chart: forgejo
-      version: 17.3.5
-      sourceRef:
-        kind: HelmRepository
-        name: forgejo-helm
-        namespace: flux-system
+  # Covers the rollout, including database migrations.
+  timeout: 15m
+  chartRef:
+    kind: OCIRepository
+    name: arbinel
   maxHistory: 3
   install:
     createNamespace: true
@@ -22,158 +19,96 @@ spec:
   upgrade:
     remediation:
       retries: 3
+  # The chart has no hostPort value, and Git over SSH is reached on port 222 of the node.
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: arbinel
+            patch: |
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: arbinel
+              spec:
+                template:
+                  spec:
+                    containers:
+                      - name: arbinel
+                        ports:
+                          - containerPort: 2222
+                            hostPort: 222
   values:
-    nameOverride: forgejo
-    gitea:
+    # The volume comes from the Forgejo chart, which kept everything at its root.
+    # The chart mounts it at /var/lib/gitea, so these paths point at the existing data.
+    config:
+      APP_NAME: 'Forgejo'
+
+      repository:
+        ROOT: /var/lib/gitea/git/gitea-repositories
+        DEFAULT_BRANCH: main
+        DEFAULT_PRIVATE: true
+        ENABLE_PUSH_CREATE_USER: true
       admin:
-        username: kryptonian
-      config:
-        APP_NAME: 'Forgejo'
+        DISABLE_REGULAR_ORG_CREATION: true
+      security:
+        PASSWORD_COMPLEXITY: "lower,upper"
+        MIN_PASSWORD_LENGTH: 12
+        REVERSE_PROXY_LIMIT: 1
+        REVERSE_PROXY_TRUSTED_PROXIES: 10.50.0.0/24
+      server:
+        APP_DATA_PATH: /var/lib/gitea
+        DOMAIN: "git.${SECRET_DOMAIN_2}"
+        SSH_DOMAIN: "git.${SECRET_DOMAIN_2}"
+        ROOT_URL: "https://git.${SECRET_DOMAIN_2}"
+      oauth2:
+        JWT_SIGNING_PRIVATE_KEY_FILE: /var/lib/gitea/jwt/private.pem
+      service:
+        DISABLE_REGISTRATION: true
+        ENABLE_INTERNAL_SIGNIN: false
+        # REQUIRE_SIGNIN_VIEW: true
+      cron:
+        ENABLED: true
+      database:
+        DB_TYPE: postgres
+        HOST: postgres17-rw.database.svc.cluster.local:5432
+        NAME: forgejo
+        SCHEMA: public
+        SSL_MODE: disable
+      mailer:
+        ENABLED: true
+        PROTOCOL: smtp
+        SMTP_ADDR: smtp-relay.default
+        SMTP_PORT: 2525
+        FROM: "Sky M Tmi's Forgejo <forgejo@${SECRET_DOMAIN_2}>"
+      cache:
+        ADAPTER: redis
+        HOST: redis://redis.database.svc.cluster.local:6379/11
+      queue:
+        TYPE: redis
+        CONN_STR: redis://redis.database.svc.cluster.local:6379/10
+      session:
+        PROVIDER: redis
+        PROVIDER_CONFIG: redis://redis.database.svc.cluster.local:6379/12
+      indexer:
+        ISSUE_INDEXER_TYPE: db
+        REPO_INDEXER_ENABLED: true
+        REPO_INDEXER_REPO_TYPES: sources
+      other:
+        SHOW_FOOTER_VERSION: false
 
-        repository:
-          DEFAULT_BRANCH: main
-          DEFAULT_PRIVATE: true
-          ENABLE_PUSH_CREATE_USER: true
-        admin:
-          DISABLE_REGULAR_ORG_CREATION: true
-        security:
-          PASSWORD_COMPLEXITY: "lower,upper"
-          MIN_PASSWORD_LENGTH: 12
-          REVERSE_PROXY_LIMIT: 1
-          REVERSE_PROXY_TRUSTED_PROXIES: 10.50.0.0/24
-        server:
-          SSH_PORT: 222
-        service:
-          DISABLE_REGISTRATION: true
-          ENABLE_INTERNAL_SIGNIN: false
-          # REQUIRE_SIGNIN_VIEW: true
-        cron:
-          ENABLED: true
-        database:
-          DB_TYPE: postgres
-          HOST: postgres17-rw.database.svc.cluster.local:5432
-          NAME: forgejo
-          SCHEMA: public
-          SSL_MODE: disable
-        mailer:
-          ENABLED: true
-          PROTOCOL: smtp
-          SMTP_ADDR: smtp-relay.default
-          SMTP_PORT: 2525
-          FROM: "Sky M Tmi's Forgejo <forgejo@${SECRET_DOMAIN_2}>"
-        cache:
-          ADAPTER: redis
-          HOST: redis://redis.database.svc.cluster.local:6379/11
-        queue:
-          TYPE: redis
-          CONN_STR: redis://redis.database.svc.cluster.local:6379/10
-        session:
-          PROVIDER: redis
-          PROVIDER_CONFIG: redis://redis.database.svc.cluster.local:6379/12
+    secretEnv:
+      - arbinel-secrets
 
+    extraEnv:
+      # Holds public/robots.txt from the Forgejo chart.
+      - name: GITEA_CUSTOM
+        value: /var/lib/gitea/gitea
 
-        indexer:
-          REPO_INDEXER_ENABLED: true
-          REPO_INDEXER_REPO_TYPES: sources
-        other:
-          SHOW_FOOTER_VERSION: false
-    strategy:
-      type: 'Recreate'
-    image:
-      registry: "code.vector.fi"
-      repository: vector/forgejo
-      tag: "17.0.6-vector.1-rootless"
-      rootless: true
-
-    podSecurityContext:
-      runAsUser: 1000
-      runAsGroup: 1000
-      fsGroup: 1000
-
-    valkey-cluster:
-      enabled: false
-    postgresql-ha:
-      enabled: false
-
-    service:
-      ssh:
-        hostPort: 222
-      http:
-        extraPorts:
-          - name: anubis
-            port: 8080
-            targetPort: anubis
-
-    extraContainers:
-      - name: anubis
-        image: ghcr.io/techarohq/anubis:v1.29.1
-        resources:
-          requests:
-            memory: 32Mi
-          limits:
-            memory: 128Mi
-        imagePullPolicy: Always
-        args:
-          - "-policy-fname"
-          - "/etc/anubis/policies/botPolicies.yaml"
-        volumeMounts:
-          - name: anubis-policies
-            mountPath: /etc/anubis/policies
-        env:
-          - name: 'BIND'
-            value: ':8080'
-          - name: 'DIFFICULTY'
-            value: '10'
-          - name: 'SERVE_ROBOTS_TXT'
-            value: 'true'
-#          - name: 'SLOG_LEVEL'
-#            value: "DEBUG"
-          - name: ED25519_PRIVATE_KEY_HEX
-            valueFrom:
-              secretKeyRef:
-                name: anubis-secret
-                key: ED25519_PRIVATE_KEY
-          - name: 'TARGET'
-            value: 'http://localhost:3000'
-        ports:
-          - name: anubis
-            containerPort: 8080
-        securityContext:
-          runAsUser: 1000
-          runAsGroup: 1000
-          runAsNonRoot: true
-          allowPrivilegeEscalation: false
-          capabilities:
-            drop:
-              - ALL
-          seccompProfile:
-            type: RuntimeDefault
-    extraVolumes:
-      - name: anubis-policies
-        configMap:
-          name: anubis-configmap
-
-    httpRoute:
-      enabled: true
-      annotations:
-        external-dns.kubernetes.io/cloudflare-proxied: "false"
-        external-dns.kubernetes.io/target: ingress.${SECRET_DOMAIN_2}
-      parentRefs:
-        - name: envoy
-          group: gateway.networking.k8s.io
-          kind: Gateway
-          namespace: networking
-      hostnames:
-        - "git.${SECRET_DOMAIN_2}"
-      port: 8080
-
-    ingress:
-      enabled: false
-
-    postgresql:
-      enabled: false
-    memcached:
-      enabled: false
+    ssh:
+      service:
+        port: 222
 
     resources:
       requests:
@@ -183,24 +118,8 @@ spec:
         memory: 2Gi
 
     persistence:
-      enabled: true
-      claimName: ${VOLSYNC_CLAIM}
-      size: ${VOLSYNC_CAPACITY}
+      existingClaim: ${VOLSYNC_CLAIM}
 
-  valuesFrom:
-    - targetPath: gitea.admin.email
-      kind: Secret
-      name: forego-secret
-      valuesKey: FOREGO_ADMIN_EMAIL
-    - targetPath: gitea.admin.password
-      kind: Secret
-      name: forego-secret
-      valuesKey: FOREGO_ADMIN_PASSWORD
-    - targetPath: gitea.config.database.PASSWD
-      kind: Secret
-      name: forego-secret
-      valuesKey: POSTGRES_PASSWORD
-    - targetPath: gitea.config.database.USER
-      kind: Secret
-      name: forego-secret
-      valuesKey: POSTGRES_USERNAME
+    # No HAProxy pod that holds connections during upgrades, nor its upgrade jobs.
+    upgradeHold:
+      enabled: false

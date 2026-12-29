@@ -4,6 +4,8 @@ namespace: dev
 resources:
   - ./anubis-configmap.yaml
   - ./externalsecret.yaml
+  - ./ocirepo.yaml
   - ./hr.yaml
+  - ./anubis-hr.yaml
 #  - ./manual-redirect-ingress.yaml
   - ../../../../templates/volsync-r2
