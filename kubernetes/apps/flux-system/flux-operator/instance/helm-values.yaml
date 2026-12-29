@@ -12,9 +12,11 @@ instance:
     - notification-controller
   sync:
     kind: GitRepository
-    url: https://github.com/skyssolutions/infra
+    url: ssh://git@codefloe.com/skysolutions/infra.git
     ref: refs/heads/main
     path: kubernetes/flux/cluster
+    # The organization is not public, so Flux needs a deploy key to read the repository.
+    pullSecret: flux-git-auth
   commonMetadata:
     labels:
       app.kubernetes.io/name: flux

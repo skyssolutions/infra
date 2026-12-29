@@ -25,3 +25,16 @@ metadata:
 stringData:
   age.agekey: |
     {{ ENV.FLUX_SOPS_PRIVATE_KEY | indent(4) }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: flux-git-auth
+  namespace: flux-system
+stringData:
+  identity: |
+    {{ ENV.FLUX_GIT_DEPLOY_KEY | indent(4) }}
+  known_hosts: |
+    codefloe.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBNJcm0XaN0sxVEOF3LaYtNpd+jyJiZL4zRdi8TngEGs6uhpdZdXjpA9BciY1VZMvGRvZIXvBcPhEowoVBtqK6ik=
+    codefloe.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF0iVzx4KlQQGYTrEmXBaBQstbwMowbgAEXziPk5DST5
+    codefloe.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCI+GsFJPD/aySjPURXuvy0aZ46V4WZ5X+vfnvNR+3YvtT3CdrSX+ixZP7GBfwvygzVtc1tOp/DIq29wuB9oYMG8qTQHuJKq0qwMDxX3TVok2ehuAEOiewwnBrnsnBPUbS1d8p6nEKq/Xaj90lu01L6/NJOSa0+a8Hs45XUZD8GKiJkGD3u2Fhc0tG8b790XDi1QnDFwQFey0E396n2VlffrW9D0LxFoHrjcqpdoUAhyVMQzsxCct8kL/PjxYhvNJGAvXDgj+hR+1Z6LqbNFzGppBV/IGARM1bkv9CGdNmZnVoUNa0A34y5FecOD4SOfwMKZ/X4IfvYQmfvjt19bB9Mm9ZmVWyqBy9d5yaqaIVEMq0LaURZQ6dmsc5Sv0MFeWJ2Ee3ZvlGyoXNKKrOvG0QAaOvAtD15op5mSoT3w3hB1CWrhydh0baJ9vGj5uwAbR4DJy+DQ/Ynk18s+/odtgh8YyXAzYD8SQl0KMVRstt5ofcm3p4SXM+m78LUH85s3bk=
