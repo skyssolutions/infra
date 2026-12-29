@@ -1,26 +1,36 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "github>samip5/renovate-config",
-    "github>samip5/renovate-config:automerge-github-actions",
-    "github>samip5/k8s-cluster//.github/renovate/disabledDatasources.json5",
-    "github>skyssolutions/infra//.github/renovate/autoMerge.json5",
-    "github>skyssolutions/infra//.github/renovate/groups.json5",
-    "github>skyssolutions/infra//.github/renovate/disabled.json5",
-    "github>skyssolutions/infra//.github/renovate/customManagers.json5",
-    "github>skyssolutions/infra//.github/renovate/minimumReleaseAge.json5"
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'github>samip5/renovate-config',
+    'github>samip5/renovate-config:automerge-github-actions',
+    'github>samip5/k8s-cluster//.github/renovate/disabledDatasources.json5',
+    'github>skyssolutions/infra//.github/renovate/autoMerge.json5',
+    'github>skyssolutions/infra//.github/renovate/groups.json5',
+    'github>skyssolutions/infra//.github/renovate/disabled.json5',
+    'github>skyssolutions/infra//.github/renovate/customManagers.json5',
+    'github>skyssolutions/infra//.github/renovate/minimumReleaseAge.json5',
   ],
-  "dependencyDashboardTitle": "Renovate Dashboard 🤖",
-  "suppressNotifications": ["prIgnoreNotification"],
-  "rebaseWhen": "conflicted",
-  "minimumReleaseAge": "5 days",
-  "flux": {
-    "fileMatch": ["kubernetes/.+\\.ya?ml$"]
+  dependencyDashboard: {
+    title: 'Renovate Dashboard 🤖',
   },
-  "helm-values": {
-    "fileMatch": ["kubernetes/.+\\.ya?ml$"]
+  suppressNotifications: [
+    'prIgnoreNotification',
+  ],
+  rebaseWhen: 'conflicted',
+  minimumReleaseAge: '5 days',
+  flux: {
+    managerFilePatterns: [
+      '/kubernetes/.+\\.ya?ml$/',
+    ],
   },
-  "kubernetes": {
-    "fileMatch": ["kubernetes/.+\\.ya?ml$"]
-  }
+  'helm-values': {
+    managerFilePatterns: [
+      '/kubernetes/.+\\.ya?ml$/',
+    ],
+  },
+  kubernetes: {
+    managerFilePatterns: [
+      '/kubernetes/.+\\.ya?ml$/',
+    ],
+  },
 }
