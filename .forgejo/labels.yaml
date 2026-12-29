@@ -4,6 +4,8 @@
   color: "0e8a16"
 - name: area/docs
   color: "0e8a16"
+- name: area/forgejo
+  color: "0e8a16"
 - name: area/github
   color: "0e8a16"
 - name: area/kubernetes
@@ -41,6 +43,8 @@
 - name: type/major
   color: "f6412d"
 # Uncategorized
+- name: broken-links
+  color: "ee0701"
 - name: community
   color: "370fb2"
 - name: hold

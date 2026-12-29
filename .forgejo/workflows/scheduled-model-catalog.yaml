@@ -5,9 +5,6 @@ on: # yamllint disable-line rule:truthy
   schedule:
     - cron: "0 5 * * 1"
 
-permissions:
-  contents: read
-
 concurrency:
   group: model-catalog
 
@@ -19,19 +16,18 @@ env:
 jobs:
   update:
     name: Update Model Catalog
-    runs-on: ubuntu-latest
+    runs-on: docker # Alpine with a Docker daemon of its own
     steps:
-      - name: Generate Token
-        uses: actions/create-github-app-token@v3
-        id: app-token
-        with:
-          app-id: "${{ secrets.BOT_APP_ID }}"
-          private-key: "${{ secrets.BOT_APP_PRIVATE_KEY }}"
+      - name: Install Tools
+        shell: sh
+        run: apk add --no-cache bash curl git jq nodejs yq-go
 
+      # Pull requests opened with the automatic token do not start workflows, so
+      # set BOT_TOKEN to have Flux Local run on them.
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: https://data.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          token: "${{ steps.app-token.outputs.token }}"
+          token: "${{ secrets.BOT_TOKEN || github.token }}"
 
       - name: Build Catalog
         id: build
@@ -71,18 +67,26 @@ jobs:
         if: steps.build.outputs.changed == 'true'
         shell: bash
         env:
-          GH_TOKEN: "${{ steps.app-token.outputs.token }}"
-          BOT_NAME: "${{ secrets.BOT_USERNAME }}[bot]"
-          BOT_EMAIL: "${{ secrets.BOT_USER_ID }}+${{ secrets.BOT_USERNAME }}[bot]@users.noreply.github.com"
+          API: "${{ github.api_url }}/repos/${{ github.repository }}"
+          BASE: "${{ github.event.repository.default_branch || 'main' }}"
           TITLE: "chore(ai): update agentgateway model prices"
+          TOKEN: "${{ secrets.BOT_TOKEN || github.token }}"
         run: |
           set -euo pipefail
-          git config user.name "${BOT_NAME}"
-          git config user.email "${BOT_EMAIL}"
+          api() { curl -fsS -H "Authorization: token ${TOKEN}" -H "Content-Type: application/json" "$@"; }
+
+          git config user.name "forgejo-actions"
+          git config user.email "forgejo-actions@noreply.codefloe.com"
           git switch -C "${BRANCH}"
           cp /tmp/model-catalog.json "${APP_DIR}/model-catalog.json"
           git commit -am "${TITLE}"
           git push --force origin "${BRANCH}"
-          if [[ "$(gh pr list --head "${BRANCH}" --state open --json number --jq length)" == "0" ]]; then
-            gh pr create --head "${BRANCH}" --title "${TITLE}" --body "Updates the model prices from the catalog agentgateway publishes."
+
+          open="$(api "${API}/pulls?state=open&limit=50" |
+            jq --arg branch "${BRANCH}" '[.[] | select(.head.ref == $branch)] | length')"
+          if [[ "${open}" == "0" ]]; then
+            jq -n --arg base "${BASE}" --arg head "${BRANCH}" --arg title "${TITLE}" \
+              --arg body "Updates the model prices from the catalog agentgateway publishes." \
+              '{$base, $head, $title, $body}' |
+              api -X POST -d @- "${API}/pulls" | jq -r .html_url
           fi

@@ -1,0 +1,71 @@
+---
+name: "Flate"
+
+on:
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "kubernetes/**"
+      - ".forgejo/flate-secrets.yaml"
+      - ".forgejo/scripts/pr-comment.py"
+      - ".forgejo/workflows/flate.yaml"
+
+concurrency:
+  group: flate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+env:
+  FLATE_NO_PROGRESS: "true"
+  FLATE_PATH: kubernetes/flux/cluster
+  # These objects are applied by hand, so Flux does not find them in its path.
+  FLATE_SUPPLY: kubernetes/flux/vars/cluster-settings.yaml:kubernetes/flux/vars/cluster-settings-user.yaml:.forgejo/flate-secrets.yaml
+
+jobs:
+  flate:
+    name: Flate
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/library/alpine:3.23
+    steps:
+      - name: Install Tools
+        shell: sh
+        run: apk add --no-cache bash curl git nodejs python3
+
+      - name: Checkout
+        uses: https://data.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Install flate
+        uses: https://github.com/home-operations/flate/action@v0.8.3
+        with:
+          base: "" # test the whole cluster, not only what changed
+
+      - name: Test
+        shell: bash
+        run: flate test
+
+      - name: Diff
+        if: ${{ !cancelled() }}
+        shell: bash
+        env:
+          API: "${{ github.api_url }}/repos/${{ github.repository }}"
+          BASE: "${{ github.event.pull_request.base.ref }}"
+          PR: "${{ github.event.pull_request.number }}"
+          TOKEN: "${{ github.token }}"
+        run: |
+          set -euo pipefail
+          # Compare with where the branch started, so newer commits on the base
+          # branch do not show up as changes of this pull request.
+          base="$(git merge-base HEAD "origin/${BASE}")"
+          for resources in helmrelease:hr kustomization:ks; do
+            name="${resources%:*}"
+            # Also fails when the base does not render, so leave it to the test
+            # to fail the job.
+            flate diff "${resources#*:}" --base "${base}" --output diff > "/tmp/${name}.patch" ||
+              echo "::warning::flate could not render everything for the ${name} diff"
+            cat "/tmp/${name}.patch"
+            # The token is read-only for pull requests from forks.
+            python3 .forgejo/scripts/pr-comment.py "kubernetes/${name}" "/tmp/${name}.patch" ||
+              echo "::warning::Could not comment on the pull request"
+          done

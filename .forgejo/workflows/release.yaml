@@ -1,0 +1,50 @@
+---
+name: "Release"
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 1 * *" # 1st of every month at midnight
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/library/alpine:3.23
+    steps:
+      - name: Install Tools
+        shell: sh
+        run: apk add --no-cache bash curl git jq nodejs
+
+      - name: Checkout
+        uses: https://data.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Create Release
+        shell: bash
+        env:
+          API: "${{ github.api_url }}/repos/${{ github.repository }}"
+          TOKEN: "${{ github.token }}"
+        run: |
+          set -euo pipefail
+          # Tags are <year>.<month>.<patch>, with the patch counting up within a month.
+          month="$(date -u +%Y.%-m)"
+          previous="$(git tag --list '20*' --sort=-version:refname | head -n1)"
+          patch=0
+          if [[ "${previous%.*}" == "${month}" ]]; then
+            patch=$((${previous##*.} + 1))
+          fi
+          tag="${month}.${patch}"
+
+          {
+            echo "## Changes${previous:+ since ${previous}}"
+            echo
+            git log --no-merges --format='- %s' "${previous:+${previous}..}HEAD"
+          } > /tmp/notes.md
+
+          jq -n --arg tag "${tag}" --arg sha "$(git rev-parse HEAD)" --rawfile body /tmp/notes.md \
+            '{tag_name: $tag, name: $tag, target_commitish: $sha, $body}' |
+            curl -fsS -H "Authorization: token ${TOKEN}" -H "Content-Type: application/json" \
+              -d @- "${API}/releases" | jq -r .html_url

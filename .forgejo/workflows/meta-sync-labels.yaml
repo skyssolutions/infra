@@ -1,0 +1,55 @@
+---
+name: "Meta Sync labels"
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths: [".forgejo/labels.yaml"]
+
+jobs:
+  labels:
+    name: Sync Labels
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/library/alpine:3.23
+    steps:
+      - name: Install Tools
+        shell: sh
+        run: apk add --no-cache bash curl git jq nodejs yq-go
+
+      - name: Checkout
+        uses: https://data.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # Labels that are not in the file are deleted.
+      - name: Sync Labels
+        shell: bash
+        env:
+          API: "${{ github.api_url }}/repos/${{ github.repository }}"
+          TOKEN: "${{ github.token }}"
+        run: |
+          set -euo pipefail
+          api() { curl -fsS -H "Authorization: token ${TOKEN}" -H "Content-Type: application/json" "$@"; }
+
+          wanted="$(yq -o=json .forgejo/labels.yaml | jq -c 'map(.color |= ascii_downcase)')"
+          jq -e 'length > 0' <<< "${wanted}" > /dev/null
+
+          current="[]"
+          for ((page = 1; ; page++)); do
+            batch="$(api "${API}/labels?limit=50&page=${page}")"
+            [[ "$(jq length <<< "${batch}")" == "0" ]] && break
+            current="$(jq -c --argjson batch "${batch}" '. + $batch' <<< "${current}")"
+          done
+
+          jq -c --argjson current "${current}" '
+            (map({key: .name, value: .}) | from_entries) as $wanted
+            | ($current | map({key: .name, value: .}) | from_entries) as $have
+            | (.[] | select($have[.name] == null) | {method: "POST", path: "", body: .}),
+              (.[] | select($have[.name] != null and ($have[.name].color | ascii_downcase) != .color)
+                | {method: "PATCH", path: "/\($have[.name].id)", body: {color}}),
+              ($current[] | select($wanted[.name] == null) | {method: "DELETE", path: "/\(.id)", body: {name}})
+          ' <<< "${wanted}" | while read -r change; do
+            echo "${change}"
+            api -o /dev/null -X "$(jq -r .method <<< "${change}")" -d "$(jq -c .body <<< "${change}")" \
+              "${API}/labels$(jq -r .path <<< "${change}")"
+          done

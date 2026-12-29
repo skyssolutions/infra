@@ -3,6 +3,10 @@ area/docs:
   - changed-files:
       - any-glob-to-any-file:
           - README.md
+area/forgejo:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .forgejo/**/*
 area/github:
   - changed-files:
       - any-glob-to-any-file:
@@ -18,8 +22,8 @@ area/mise:
 area/renovate:
   - changed-files:
       - any-glob-to-any-file:
-          - .renovate/**/*
-          - .renovaterc.json5
+          - .github/renovate/**/*
+          - .github/renovate.json5
 area/scripts:
   - changed-files:
       - any-glob-to-any-file:

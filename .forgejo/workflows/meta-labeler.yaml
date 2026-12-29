@@ -1,0 +1,56 @@
+---
+name: "Meta Labeler"
+
+on:
+  pull_request_target:
+    branches: ["main"]
+
+jobs:
+  labeler:
+    name: Labeler
+    runs-on: ubuntu-latest
+    container:
+      image: docker.io/library/alpine:3.23
+    steps:
+      - name: Install Tools
+        shell: sh
+        run: apk add --no-cache bash curl git jq nodejs yq-go
+
+      # Checks out the base branch, never the code of the pull request.
+      - name: Checkout
+        uses: https://data.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Label Pull Request
+        shell: bash
+        env:
+          API: "${{ github.api_url }}/repos/${{ github.repository }}"
+          PR: "${{ github.event.pull_request.number }}"
+          TOKEN: "${{ github.token }}"
+        run: |
+          set -euo pipefail
+          api() { curl -fsS -H "Authorization: token ${TOKEN}" -H "Content-Type: application/json" "$@"; }
+
+          files=()
+          for ((page = 1; ; page++)); do
+            mapfile -t batch < <(api "${API}/pulls/${PR}/files?limit=50&page=${page}" | jq -r '.[].filename')
+            ((${#batch[@]})) || break
+            files+=("${batch[@]}")
+          done
+
+          labels=()
+          while IFS=$'\t' read -r label glob; do
+            # In [[ ]] a single * also matches slashes.
+            glob="${glob//\*\*\/\*/*}"
+            for file in "${files[@]}"; do
+              if [[ "${file}" == ${glob} ]]; then
+                labels+=("${label}")
+                break
+              fi
+            done
+          done < <(yq -o=json .forgejo/labeler.yaml |
+            jq -r 'to_entries[] | .key as $label | .value[]."changed-files"[]."any-glob-to-any-file"[] | [$label, .] | @tsv')
+
+          if ((${#labels[@]})); then
+            printf '%s\n' "${labels[@]}" | jq -Rn '{labels: ([inputs] | unique)}' |
+              api -X POST -d @- "${API}/issues/${PR}/labels" | jq -r '.[].name'
+          fi
