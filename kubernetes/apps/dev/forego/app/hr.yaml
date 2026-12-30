@@ -43,13 +43,31 @@ spec:
     # The volume comes from the Forgejo chart, which kept everything at its root.
     # The chart mounts it at /var/lib/gitea, so these paths point at the existing data.
     config:
-      APP_NAME: 'Forgejo'
+      APP_NAME: SkySolutions Forge
+
+      ui:
+        DEFAULT_THEME: codefloe-tide-ice-auto
+        # Every theme but forgejo-auto, the old default that accounts still have saved.
+        # A saved theme that isn't listed falls back to DEFAULT_THEME.
+        THEMES: "codefloe-auto,codefloe-light,codefloe-dark,\
+          codefloe-tide-auto,codefloe-tide-light,codefloe-tide-dark,\
+          codefloe-tide-ice-auto,codefloe-tide-ice-light,codefloe-tide-ice-dark,\
+          forgejo-light,forgejo-dark,gitea-auto,gitea-light,gitea-dark,\
+          forgejo-auto-deuteranopia-protanopia,forgejo-light-deuteranopia-protanopia,forgejo-dark-deuteranopia-protanopia,\
+          forgejo-auto-tritanopia,forgejo-light-tritanopia,forgejo-dark-tritanopia"
+        SHOW_USER_EMAIL: false
+      ui.meta:
+        AUTHOR: SkySolutions
+        DESCRIPTION: Code, issues and CI for SkySolutions projects.
+        KEYWORDS: git,forge,skysolutions
 
       repository:
         ROOT: /var/lib/gitea/git/gitea-repositories
         DEFAULT_BRANCH: main
         DEFAULT_PRIVATE: true
         ENABLE_PUSH_CREATE_USER: true
+      repository.pull-request:
+        DEFAULT_DELETE_BRANCH_AFTER_MERGE: true
       admin:
         DISABLE_REGULAR_ORG_CREATION: true
       security:
@@ -67,8 +85,14 @@ spec:
       service:
         DISABLE_REGISTRATION: true
         ENABLE_INTERNAL_SIGNIN: false
+        DEFAULT_KEEP_EMAIL_PRIVATE: true
         # REQUIRE_SIGNIN_VIEW: true
       cron:
+        ENABLED: true
+      cron.update_checker:
+        # Compares with Forgejo's releases, not Arbinel's. Renovate handles updates.
+        ENABLED: false
+      realtime:
         ENABLED: true
       database:
         DB_TYPE: postgres
@@ -81,7 +105,7 @@ spec:
         PROTOCOL: smtp
         SMTP_ADDR: smtp-relay.default
         SMTP_PORT: 2525
-        FROM: "Sky M Tmi's Forgejo <forgejo@${SECRET_DOMAIN_2}>"
+        FROM: "SkySolutions Forge <forgejo@${SECRET_DOMAIN_2}>"
       cache:
         ADAPTER: redis
         HOST: redis://redis.database.svc.cluster.local:6379/11
@@ -97,6 +121,7 @@ spec:
         REPO_INDEXER_REPO_TYPES: sources
       other:
         SHOW_FOOTER_VERSION: false
+        SHOW_FOOTER_TEMPLATE_LOAD_TIME: false
 
     secretEnv:
       - arbinel-secrets
