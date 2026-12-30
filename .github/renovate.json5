@@ -1,14 +1,14 @@
 {
   $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [
-    'github>samip5/renovate-config',
-    'github>samip5/renovate-config:automerge-github-actions',
-    'github>samip5/k8s-cluster//.github/renovate/disabledDatasources.json5',
-    'github>skyssolutions/infra//.github/renovate/autoMerge.json5',
-    'github>skyssolutions/infra//.github/renovate/groups.json5',
-    'github>skyssolutions/infra//.github/renovate/disabled.json5',
-    'github>skyssolutions/infra//.github/renovate/customManagers.json5',
-    'github>skyssolutions/infra//.github/renovate/minimumReleaseAge.json5',
+    'local>kryptonian/renovate-config',
+    'local>kryptonian/renovate-config:automerge-github-actions',
+    'local>kryptonian/k8s-cluster//.github/renovate/disabledDatasources.json5',
+    'local>skysolutions/infra//.github/renovate/autoMerge.json5',
+    'local>skysolutions/infra//.github/renovate/groups.json5',
+    'local>skysolutions/infra//.github/renovate/disabled.json5',
+    'local>skysolutions/infra//.github/renovate/customManagers.json5',
+    'local>skysolutions/infra//.github/renovate/minimumReleaseAge.json5',
   ],
   dependencyDashboard: {
     title: 'Renovate Dashboard 🤖',
