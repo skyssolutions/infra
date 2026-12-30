@@ -92,8 +92,6 @@ spec:
       cron.update_checker:
         # Compares with Forgejo's releases, not Arbinel's. Renovate handles updates.
         ENABLED: false
-      realtime:
-        ENABLED: true
       database:
         DB_TYPE: postgres
         HOST: postgres17-rw.database.svc.cluster.local:5432
