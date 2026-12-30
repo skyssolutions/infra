@@ -77,7 +77,7 @@ spec:
       image:
         # Pull-though cache
         repository: registry.skysolutions.fi/docker.io/1337kavin/piped-proxy
-        tag: latest@sha256:65390c4db40dd95a579c343a78032b66e3aadcd0aa738eb346278f8bfe03cab6
+        tag: latest@sha256:d823a5f84ad9a842da40eda985085a0d58d9c42ecaf30c870a95b95765fa54af
         pullPolicy: Always
       env:
         RUST_BACKTRACE: 1
